@@ -14,11 +14,11 @@ export const CALL_STATUS = {
   FAILED: 'failed'
 } as const;
 
-export type DateAction =
-  | { type: `${typeof GET_DATE}_REQUESTED` }
-  | { type: `${typeof GET_DATE}_SUCCESS`; payload: string | number }
-  | { type: `${typeof GET_DATE}_FAILED`; error: { message?: string } }
-  | { type: string };
+export interface DateAction {
+  type: string;
+  payload?: string | number;
+  error?: { message?: string };
+}
 
 const date = (state = DEFAULT_STATE, action: DateAction): DateState => {
   const { PENDING, COMPLETE, FAILED } = CALL_STATUS;
@@ -30,13 +30,13 @@ const date = (state = DEFAULT_STATE, action: DateAction): DateState => {
       return {
         ...state,
         status: COMPLETE,
-        message: String(new Date((action as { payload: string | number }).payload))
+        message: String(new Date(action.payload ?? ''))
       };
     case `${GET_DATE}_FAILED`:
       return {
         ...state,
         status: FAILED,
-        message: (action as { error?: { message?: string } }).error?.message ?? ''
+        message: action.error?.message ?? ''
       };
     default:
       return state;
